@@ -22,6 +22,7 @@
     ['How soon should I hand in my mileage form?', 'Your employer\'s policy sets the deadline. For the tax rules, IRS Publication 463 treats accounting for an expense within 60 days after it was paid or incurred as a reasonable period, and returning any excess within 120 days.'],
     ['Is mileage reimbursement taxable?', 'Not when it is paid under an accountable plan at or below the federal rate (the IRS standard mileage rate): it stays out of box 1 of your Form W-2. If the allowance is above the federal rate, the excess goes in box 1 and is taxed as wages.'],
     ['Does the IRS have an official mileage reimbursement form?', 'No. Employers use their own form. The sample mileage log in IRS Publication 463 (Table 5-2) is marked as not an official Internal Revenue form. A form like this one, with the trips, the rate, the total and the signatures, is what an employer needs to check the claim.'],
+    ['Can I use this form for 2027 trips?', R.RATES_2027 ? 'Yes. Trips from January 1, 2027 are priced at ' + R.cents(R.RATES_2027.business) + ' a business mile, and trips from 2026 keep the 2026 rates, even on the same form.' : 'Yes, at your employer\'s rate: switch the form to employer rate and enter the cents per mile. The IRS had not published its 2027 rate on ' + R.STATUS_CHECKED_TEXT + '.'],
     ['Can I use this form for medical mileage?', 'Yes. Choose Medical as the trip type and the form uses the IRS medical rate for the date: ' + c(h1.medical) + ' to June 30, 2026 and ' + c(h2.medical) + ' from July 1. HSA and health FSA plans set their own claim paperwork, so attach what your plan asks for.']
   ];
 %><!DOCTYPE html>
@@ -133,7 +134,7 @@
 
 <section class="hero">
   <span class="badge">IRS 2026: <%= c(h1.business) %> a mile to June 30, <%= c(h2.business) %> from July 1</span>
-  <h1>Mileage reimbursement form 2026</h1>
+  <h1>Mileage reimbursement form 2026 and 2027</h1>
   <p class="lead">Enter your trips and the form fills itself in: every business trip is priced at the IRS rate for its date, or at your employer's rate if you pick that. Print it or save it as a PDF, sign it and hand it in. Nothing you type leaves this browser.</p>
 </section>
 
@@ -234,8 +235,8 @@
   <h2 id="copies">Do you need to keep a copy?</h2>
   <p>Publication 463 says employees who give their records to their employer and are reimbursed generally don't have to keep copies. You may still have to prove the expenses if you claim more than you were paid, if the plan is nonaccountable, if your employer doesn't check expense accounts properly, or if you are related to your employer. Save the PDF anyway: it is the record of what you were paid for.</p>
 
-  <h2 id="2027">Rates for 2027</h2>
-  <p>The IRS has not published the 2027 standard mileage rates (checked <%= checkedText %>). In each of the last five years it announced the next year's rates between December 14 and December 29: December 17, 2021 (IR-2021-251), December 29, 2022 (IR-2022-234), December 14, 2023 (IR-2023-239), December 19, 2024 (IR-2024-312) and December 29, 2025 (IR-2025-128). Until the 2027 rates are out, the form prices 2027 trips only at an employer rate.</p>
+  <h2 id="2027">Using the form in 2027</h2>
+  <p><% if (R.RATES_2027) { %>For trips from January 1, 2027 the IRS rate is <%= R.cents(R.RATES_2027.business) %> a business mile (<%= R.RATES_2027.ir %>, <%= R.longDate(R.RATES_2027.announced) %>), and the form applies it by date. A December 2026 trip paid in January keeps the 2026 rate.<% } else { %>The IRS had not published the 2027 standard mileage rates on <%= R.STATUS_CHECKED_TEXT %>; in each of the last five years it announced them between December 14 and December 29. Until they are out, the form prices 2027 trips at the employer rate you enter. A December 2026 trip paid in January keeps the 2026 rate.<% } %> The status and the announcement dates are on the <a href="/irs-mileage-rate-2027">2027 IRS mileage rate</a> page.</p>
 
   <div class="sources">
     <h2>Sources</h2>

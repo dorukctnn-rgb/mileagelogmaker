@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const http = require('node:http');
 const app = require('../server.js');
+const R = require('../lib/rates.js');
 
 let server, port;
 const get = (p) => new Promise((resolve, reject) => {
@@ -31,9 +32,10 @@ test('llms.txt is served as plain text and names the tool, the rates and the gui
 test('sitemap uses the www host and carries the 10 Nov 2026 lastmod on the reworked pages', async () => {
   const r = await get('/sitemap.xml');
   assert.ok(!/<loc>http:/.test(r.body));
-  for (const slug of ['free-mileage-log-template', 'irs-mileage-rate-history', 'forgot-to-track-mileage', 'medical-mileage-deduction', 'blog', 'how-to-deduct-mileage-on-taxes']) {
+  for (const slug of ['irs-mileage-rate-history', 'forgot-to-track-mileage', 'medical-mileage-deduction', 'blog', 'how-to-deduct-mileage-on-taxes']) {
     assert.ok(r.body.includes(`<loc>https://www.mileagelogmaker.com/${slug}</loc><lastmod>2026-11-10</lastmod>`), slug);
   }
+  assert.ok(r.body.includes(`<loc>https://www.mileagelogmaker.com/free-mileage-log-template</loc><lastmod>${R.UPDATED_2027}</lastmod>`));
 });
 
 test('reworked pages open with a direct answer, show an update date and expose FAQPage data', async () => {
@@ -41,10 +43,11 @@ test('reworked pages open with a direct answer, show an update date and expose F
     const r = await get('/' + slug);
     assert.strictEqual(r.status, 200, slug);
     assert.match(r.body, /<div class="answer">/, slug + ' answer block');
-    assert.match(r.body, /<p class="updated-line">Updated <time datetime="2026-11-10">November 10, 2026<\/time>/, slug + ' updated line');
+    const day = slug === 'free-mileage-log-template' ? [R.UPDATED_2027, R.UPDATED_2027_TEXT] : ['2026-11-10', 'November 10, 2026'];
+    assert.ok(r.body.includes(`<p class="updated-line">Updated <time datetime="${day[0]}">${day[1]}</time>`), slug + ' updated line');
     const graph = jsonld(r.body).flatMap((d) => d['@graph'] || [d]);
     assert.ok(graph.some((n) => n['@type'] === 'FAQPage' && n.mainEntity.length >= 4), slug + ' FAQPage');
-    assert.ok(graph.some((n) => n.dateModified === '2026-11-10'), slug + ' dateModified');
+    assert.ok(graph.some((n) => n.dateModified === day[0]), slug + ' dateModified');
     // The answer sits above the generator, not below it.
     assert.ok(r.body.indexOf('class="answer"') < r.body.indexOf('id="generator"'), slug + ' answer above the tool');
   }
@@ -152,7 +155,6 @@ test('the existing driver pages link the new pages in their running text', async
 });
 
 test('the worked deduction examples on the new pages match the IRS rates in lib/rates.js', async () => {
-  const R = require('../lib/rates.js');
   const [h1, h2] = R.IRS['2026'];
   const money = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const lyft = (await get('/mileage-log-lyft-drivers')).body;

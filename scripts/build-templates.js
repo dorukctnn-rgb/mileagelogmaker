@@ -1,4 +1,5 @@
 // Generates the free downloadable templates in public/templates (run: npm run build:templates).
+// `node scripts/build-templates.js 2027` rebuilds only the two 2027 files (after lib/irs-2027.js is filled in).
 const fs = require('fs');
 const path = require('path');
 const ExcelJS = require('exceljs');
@@ -67,6 +68,30 @@ const usRate = (r, typeCol, dateCol, milesCol) =>
 const bizOnlyRate = (zeroTypes) => (r, typeCol, dateCol, milesCol) =>
   `IF(OR(${dateCol}${r}="",${milesCol}${r}=""),"",IF(OR(${zeroTypes.map(z => `${typeCol}${r}="${z}"`).join(',')}),0,IF(${dateCol}${r}>=DATE(2026,7,1),0.76,0.725)))`;
 
+// 2027: every row reads its rate from the 'Rates 2027' sheet, so one cell prices the whole year. The cells are empty until the
+// IRS publishes the rates (lib/irs-2027.js); the user types them in once, and the amounts fill in.
+const rate2027 = (r, typeCol, dateCol, milesCol) => {
+  const cell = (a) => `IF('Rates 2027'!$B$${a}="","",'Rates 2027'!$B$${a})`;
+  return `IF(OR(${dateCol}${r}="",${milesCol}${r}=""),"",IF(${typeCol}${r}="Personal",0,IF(${typeCol}${r}="Charity",0.14,IF(${typeCol}${r}="Medical",${cell(5)},${cell(4)}))))`;
+};
+const SOURCE_LINES_2027 = [
+  [R.RATES_2027 ? `2027 rates: ${R.RATES_2027.ir}` : `2027 rates: not announced by the IRS on ${R.STATUS_CHECKED_TEXT}. Type them into the yellow cells of the Rates 2027 sheet.`, R.SOURCES.irsRates.url],
+  ['Charity rate: 14 cents, set by section 170(i) of the tax code', R.SOURCES.irsStatute.url],
+  ['Records to keep: date, destination, business purpose, miles; total miles for the year (Pub. 463, ch. 5)', R.SOURCES.pub463.url],
+  ['A log kept weekly counts as a timely kept record (Pub. 463)', R.SOURCES.pub463.url]
+];
+function ratesSheet2027(wb) {
+  const s = wb.addWorksheet('Rates 2027');
+  s.getColumn(1).width = 44; s.getColumn(2).width = 16; s.getColumn(3).width = 80;
+  s.addRow(['IRS standard mileage rates for 2027']).font = { bold: true, size: 14 };
+  s.addRow([R.RATES_2027 ? `Published by the IRS on ${R.longDate(R.RATES_2027.announced)} (${R.RATES_2027.ir}).` : `Not announced on ${R.STATUS_CHECKED_TEXT}. When the IRS publishes them, type the two rates here and every trip is priced.`]);
+  s.addRow(['Trip type', 'Dollars per mile', 'Note']).font = { bold: true };
+  s.addRow(['Business', R.RATES_2027 ? R.RATES_2027.business : null, 'Example of the format: 76 cents is typed as 0.76']);
+  s.addRow(['Medical (and military moving)', R.RATES_2027 ? R.RATES_2027.medical : null, '']);
+  s.addRow(['Charity', 0.14, 'Fixed by law']);
+  input(s, 'B4', '$0.000'); input(s, 'B5', '$0.000'); s.getCell('B6').numFmt = '$0.000';
+}
+
 const IRS_SOURCE_LINES = [
   ['2026 business rate: 72.5 cents (Jan 1 - Jun 30), 76 cents (from Jul 1)', R.SOURCES.irsRates.url],
   ['2026 medical/moving: 20.5 cents, then 23.5 cents from Jul 1; charity 14 cents', R.SOURCES.irsMidyear.url],
@@ -96,7 +121,7 @@ async function usWorkbook(file, opts) {
   for (let r = FIRST; r <= LAST; r++) {
     ws.getCell(`${col('date')}${r}`).numFmt = 'mm/dd/yyyy';
     ws.getCell(`${col('miles')}${r}`).value = { formula: `IF(AND(ISNUMBER(${col('odoStart')}${r}),ISNUMBER(${col('odoEnd')}${r}),${col('odoEnd')}${r}>${col('odoStart')}${r}),${col('odoEnd')}${r}-${col('odoStart')}${r},"")` };
-    ws.getCell(`${col('rate')}${r}`).value = { formula: (opts.rateKind === 'us' ? usRate : bizOnlyRate(opts.zeroTypes))(r, col('type'), col('date'), col('miles')) };
+    ws.getCell(`${col('rate')}${r}`).value = { formula: (opts.rateKind === '2027' ? rate2027 : opts.rateKind === 'us' ? usRate : bizOnlyRate(opts.zeroTypes))(r, col('type'), col('date'), col('miles')) };
     ws.getCell(`${col('amount')}${r}`).value = { formula: `IF(OR(${col('miles')}${r}="",${col('rate')}${r}=""),"",ROUND(${col('miles')}${r}*${col('rate')}${r},2))` };
     ws.getCell(`${col('rate')}${r}`).numFmt = '$0.000';
     ws.getCell(`${col('amount')}${r}`).numFmt = '$#,##0.00';
@@ -107,6 +132,8 @@ async function usWorkbook(file, opts) {
   listValidation(ws, col('type'), opts.types);
   if (opts.platformCol) listValidation(ws, col('platform'), ['Uber', 'Lyft', 'DoorDash', 'Uber Eats', 'Grubhub', 'Instacart', 'Amazon Flex', 'Other']);
   printSetup(ws, L);
+  if (opts.rateKind === '2027') ratesSheet2027(wb);
+  const allTypes = opts.rateKind !== 'biz'; // business, medical, charity and personal rows
 
   // Summary
   const s = wb.addWorksheet('Summary');
@@ -115,16 +142,17 @@ async function usWorkbook(file, opts) {
   s.addRow([]);
   const rng = k => `'Mileage log'!$${col(k)}$${FIRST}:$${col(k)}$${LAST}`;
   // Business miles = all dated miles minus the non-business types.
-  const nonBiz = opts.rateKind === 'us' ? ['Medical', 'Charity', 'Personal'] : opts.zeroTypes;
+  const nonBiz = allTypes ? ['Medical', 'Charity', 'Personal'] : opts.zeroTypes;
   const biz = (extra) => `SUMIFS(${rng('miles')},${rng('date')},"<>"${extra || ''})` + nonBiz.map(z => `-SUMIFS(${rng('miles')},${rng('type')},"${z}"${extra || ''})`).join('');
   const before = `,${rng('date')},"<"&DATE(2026,7,1)`, after = `,${rng('date')},">="&DATE(2026,7,1)`;
   const rows = [
-    ['Business miles', biz(), '#,##0.0', opts.rateKind === 'us' ? 'Rows with no type are counted as business.' : 'Everything except ' + nonBiz.join(' and ') + ' rows.'],
+    ['Business miles', biz(), '#,##0.0', allTypes ? 'Rows with no type are counted as business.' : 'Everything except ' + nonBiz.join(' and ') + ' rows.'],
     ['  of which before July 1, 2026', biz(before), '#,##0.0', 'Rate 72.5 cents'],
     ['  of which from July 1, 2026', biz(after), '#,##0.0', 'Rate 76 cents']
   ];
-  if (opts.rateKind === 'us') {
-    rows.push(['Medical miles', `SUMIFS(${rng('miles')},${rng('type')},"Medical")`, '#,##0.0', '20.5 cents before Jul 1, 23.5 cents from Jul 1 (deductible only as an itemized medical expense)']);
+  if (opts.rateKind === '2027') rows.splice(1, 2); // one rate for the whole year: no split at July 1
+  if (allTypes) {
+    rows.push(['Medical miles', `SUMIFS(${rng('miles')},${rng('type')},"Medical")`, '#,##0.0', opts.rateKind === '2027' ? 'Priced at the medical rate on the Rates 2027 sheet (deductible only as an itemized medical expense)' : '20.5 cents before Jul 1, 23.5 cents from Jul 1 (deductible only as an itemized medical expense)']);
     rows.push(['Charity miles', `SUMIFS(${rng('miles')},${rng('type')},"Charity")`, '#,##0.0', '14 cents']);
   }
   rows.push(['Standard mileage amount', `SUM(${rng('amount')})`, '$#,##0.00', 'Miles x the IRS rate for the date driven']);
@@ -149,7 +177,7 @@ async function usWorkbook(file, opts) {
   ex.addRow([]);
   ex.addRow(['Write a specific business purpose for each trip, not just "work".']);
 
-  sourcesSheet(wb, IRS_SOURCE_LINES);
+  sourcesSheet(wb, opts.rateKind === '2027' ? SOURCE_LINES_2027 : IRS_SOURCE_LINES);
   await wb.xlsx.writeFile(path.join(OUT, file));
 }
 
@@ -285,6 +313,24 @@ function pdfTemplate(file, opts) {
 
 (async () => {
   const usCols = [['Date', 12, 'date'], ['Start', 20, 'start'], ['Destination', 26, 'dest'], ['Business purpose', 34, 'purpose'], ['Odometer start', 12, 'odoStart'], ['Odometer end', 12, 'odoEnd'], ['Miles', 9, 'miles'], ['Type', 11, 'type'], ['Rate', 9, 'rate'], ['Amount', 11, 'amount'], ['Parking & tolls', 12, 'tolls']];
+  await usWorkbook('mileage-log-template-2027.xlsx', {
+    title: 'Mileage Log 2027', columns: usCols, rateKind: '2027', types: ['Business', 'Medical', 'Charity', 'Personal'],
+    example: [
+      ['01/04/2027', 'Home office', 'Acme Dental, 410 Pine St', 'Year-end bookkeeping review with client', 57010, 57024, 14, 'Business', '', '', ''],
+      ['01/04/2027', 'Acme Dental', 'Office Depot, N Lamar Blvd', 'Tax folders and printer toner for the business', 57024, 57028, 4, 'Business', '', '', ''],
+      ['01/06/2027', 'Home office', 'County permits office', 'File permit for Hill St client project', 57061, 57079, 18, 'Business', '', '', 6.00]
+    ]
+  });
+  const foot2027 = 'Record each business trip at or near the time (a weekly log counts). Note odometer readings on Jan 1 and Dec 31, 2027. ' +
+    (R.RATES_2027 ? `2027 IRS rates: ${R.cents(R.RATES_2027.business)} per business mile, ${R.cents(R.RATES_2027.medical)} medical, 14¢ charity (${R.RATES_2027.ir}).` : 'Write the 2027 IRS rate here once it is published: ______ ¢ per business mile. Charity: 14¢.') +
+    ' Business parking and tolls are deductible on top. Rates: irs.gov/tax-professionals/standard-mileage-rates. Free template from MileageLogMaker.com';
+  await pdfTemplate('mileage-log-template-2027.pdf', {
+    title: 'Mileage Log 2027', subtitle: 'For IRS standard mileage or actual expense records. One line per business trip.',
+    fields: [['Name', 200], ['Vehicle', 200], ['Odometer Jan 1', 160], ['Odometer Dec 31', 160]],
+    columns: [['Date', 9], ['Start', 17], ['Destination', 20], ['Business purpose', 28], ['Odometer start', 11], ['Odometer end', 11], ['Miles', 8], ['Type (B/M/C/P)', 9], ['Parking & tolls', 10]],
+    rows: 21, footer: foot2027
+  });
+  if (process.argv[2] === '2027') return;
   await usWorkbook('mileage-log-template-2026.xlsx', {
     title: 'Mileage Log 2026', columns: usCols, rateKind: 'us', types: ['Business', 'Medical', 'Charity', 'Personal'],
     example: [

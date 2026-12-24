@@ -61,6 +61,14 @@
     return { name: val('userName'), vehicle: val('userVehicle'), startOdometer: val('startOdo'), endOdometer: val('endOdo') };
   }
 
+  // A trip outside the chosen year is priced at that year's rates: say so next to the total instead of leaving it silent.
+  function yearNote(s) {
+    if (!s.outsideYear) return '';
+    var pending = RATES.pending && region === 'us' && trips.some(function (t) { return String(t.date).slice(0, 4) === RATES.pending.year; });
+    return '<p class="fine year-note" role="status"><strong>' + s.outsideYear + (s.outsideYear === 1 ? ' trip is' : ' trips are') + ' not dated ' + esc(s.year) + '</strong> but priced at a ' + esc(s.year) + ' rate. ' +
+      (pending ? 'The IRS has not published the ' + RATES.pending.year + ' rate (<a href="/irs-mileage-rate-2027">status</a>), so keep those trips in a separate log for now.' : 'Check the date, or choose the matching year and keep one log per year.') + '</p>';
+  }
+
   function render() {
     if (!gen) return;
     $('tripCount').textContent = trips.length;
@@ -86,14 +94,14 @@
       $('summary').innerHTML = '<h3>Standard mileage deduction</h3>' + rows.map(function (r) {
         return '<div class="summary-row"><span>' + r[0] + '</span><span>' + r[1] + '</span></div>';
       }).join('') + '<div class="summary-row total"><span>Total</span><span>' + money(s.total) + '</span></div>' +
-        '<p class="fine">' + (s.year === '2026' ? 'Each 2026 trip uses 72.5¢ (before July 1) or 76¢ (from July 1) per business mile.' : 'IRS ' + s.year + ' rates applied.') + ' Parking and tolls are deductible on top.</p>';
+        '<p class="fine">' + (s.year === '2026' ? 'Each 2026 trip uses 72.5¢ (before July 1) or 76¢ (from July 1) per business mile.' : 'IRS ' + s.year + ' rates applied.') + ' Parking and tolls are deductible on top.</p>' + yearNote(s);
     } else if (region === 'ca') {
       $('summary').innerHTML = '<h3>Logbook summary</h3>' +
         '<div class="summary-row"><span>Business km</span><span>' + n1(s.totals.business) + '</span></div>' +
         '<div class="summary-row"><span>Personal km logged</span><span>' + n1(s.totals.personal) + '</span></div>' +
         (s.odoTotal ? '<div class="summary-row"><span>Total km (odometer)</span><span>' + n1(s.odoTotal) + '</span></div>' : '') +
         '<div class="summary-row total"><span>Business use</span><span>' + s.businessUsePct.toFixed(1) + '%</span></div>' +
-        '<p class="fine">Self-employed: deduct this share of your actual vehicle costs on T2125. Employer allowance at CRA ' + s.year + ' rates for these km: ' + money(s.total) + '.</p>';
+        '<p class="fine">Self-employed: deduct this share of your actual vehicle costs on T2125. Employer allowance at CRA ' + s.year + ' rates for these km: ' + money(s.total) + '.</p>' + yearNote(s);
     } else {
       $('summary').innerHTML = '<h3>HMRC approved mileage</h3>' +
         '<div class="summary-row"><span>Business miles</span><span>' + n1(s.totals.business) + '</span></div>' +

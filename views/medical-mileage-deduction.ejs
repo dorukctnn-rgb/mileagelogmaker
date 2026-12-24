@@ -163,7 +163,7 @@
   <p>Publication 502 tells you to keep records of your medical expenses to support the deduction and not to send them with a paper return. For driving, write down each trip: the date, the provider you went to and the miles, and keep parking and toll receipts. The free <a href="/">mileage log generator</a> takes medical trips and applies <%= c(r1) %> or <%= c(r2) %> by date.</p>
 
   <h2 id="2027">What will the 2027 medical mileage rate be?</h2>
-  <p>The IRS has not published the 2027 standard mileage rates (checked <%= checkedText %>). In each of the last five years it announced the next year's rates between December 14 and December 29: December 17, 2021 (IR-2021-251), December 29, 2022 (IR-2022-234), December 14, 2023 (IR-2023-239), December 19, 2024 (IR-2024-312) and December 29, 2025 (IR-2025-128).</p>
+  <p><% if (R.RATES_2027) { %>The 2027 IRS rates are <%= R.cents(R.RATES_2027.business) %> a business mile, <%= R.cents(R.RATES_2027.medical) %> for medical and moving and 14¢ for charity, from January 1, 2027 (<%= R.RATES_2027.ir %>, <%= R.longDate(R.RATES_2027.announced) %>). <% } else { %>The IRS has not published the 2027 standard mileage rates (checked <%= R.STATUS_CHECKED_TEXT %>). In each of the last five years it announced the next year's rates between December 14 and December 29. Until then medical trips in 2026 use the rates above. <% } %>The dates and the rates for every trip type are on the <a href="/irs-mileage-rate-2027">2027 IRS mileage rate</a> page.</p>
 
   <div class="sources">
     <h2>Sources</h2>
