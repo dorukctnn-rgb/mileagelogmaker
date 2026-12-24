@@ -14,6 +14,7 @@ IRS standard mileage rates for 2026, as read on irs.gov on November 10, 2026: bu
 ## Rates and rules
 
 - [2026 IRS mileage rate](https://www.mileagelogmaker.com/mileage-log-2026-irs-rate): 72.5 cents to June 30 and 76 cents from July 1, 2026, with medical, moving and charity rates.
+- [2027 IRS mileage rate](https://www.mileagelogmaker.com/irs-mileage-rate-2027): Whether the 2027 rate is out, the last five announcement dates, and which rate goes on December and January trips.
 - [IRS mileage rate history](https://www.mileagelogmaker.com/irs-mileage-rate-history): Every business, medical or moving, and charity rate from 2011 to 2026.
 - [IRS mileage log requirements](https://www.mileagelogmaker.com/irs-mileage-log-requirements): What each trip record must show and how the IRS treats a log.
 - [How to deduct mileage on taxes](https://www.mileagelogmaker.com/how-to-deduct-mileage-on-taxes): Standard rate, what counts as a business mile, records and Schedule C.
@@ -22,7 +23,7 @@ IRS standard mileage rates for 2026, as read on irs.gov on November 10, 2026: bu
 
 ## Templates and logs by job
 
-- [Free mileage log templates](https://www.mileagelogmaker.com/free-mileage-log-template): Excel and printable PDF logs, what each row needs.
+- [Free mileage log templates](https://www.mileagelogmaker.com/free-mileage-log-template): Excel and printable PDF logs for 2026 and 2027, what each row needs.
 - [Self-employed mileage log](https://www.mileagelogmaker.com/mileage-log-self-employed)
 - [Real estate agent mileage log](https://www.mileagelogmaker.com/mileage-log-real-estate-agents)
 - [Rideshare (Uber and Lyft) mileage log](https://www.mileagelogmaker.com/mileage-log-uber-drivers)

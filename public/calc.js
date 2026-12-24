@@ -18,6 +18,11 @@
     return d.slice(5) >= '04-06' ? y : y - 1;
   }
 
+  // Trips whose date is not in the chosen year: they are priced at that year's rates, so the page and the PDF say so.
+  function outsideYear(trips, year) {
+    return trips.filter(function (t) { return num(t.miles) && t.type !== 'personal' && /^\d{4}-/.test(String(t.date || '')) && String(t.date).slice(0, 4) !== year; }).length;
+  }
+
   // Indexes of trips sorted by date (stable), so thresholds apply in driving order.
   function dateOrder(trips) {
     return trips.map(function (t, i) { return i; }).sort(function (a, b) {
@@ -48,7 +53,7 @@
       return { rate: rate, amount: round2(miles * rate) };
     });
     var total = amounts.business + amounts.medical + amounts.moving + amounts.charity;
-    return { region: 'us', unit: 'mi', currency: '$', year: year, totals: totals, amounts: amounts, periods: periods, perTrip: perTrip, total: round2(total) };
+    return { region: 'us', unit: 'mi', currency: '$', year: year, totals: totals, amounts: amounts, periods: periods, perTrip: perTrip, outsideYear: outsideYear(trips, year), total: round2(total) };
   }
 
   function summarizeCA(trips, rates, year, zone, startOdo, endOdo) {
@@ -71,7 +76,7 @@
     return {
       region: 'ca', unit: 'km', currency: '$', year: year, zone: zone === 'territories' ? 'territories' : 'provinces', rates: r,
       totals: { business: business, personal: personal }, odoTotal: odoTotal, businessUsePct: Math.round(pct * 10) / 10,
-      perTrip: perTrip, total: round2(allowance)
+      perTrip: perTrip, outsideYear: outsideYear(trips, year), total: round2(allowance)
     };
   }
 

@@ -154,7 +154,7 @@
   <div class="formula">6,000 mi × $<%= h1.business %> (Jan 1 to Jun 30) = <%= m(ex1) %><br>7,000 mi × $<%= h2.business %> (from Jul 1) = <%= m(ex2) %><br>Total for 13,000 business miles = <%= m(exT) %></div>
   <p>At an employer rate of 65¢ for every mile, the same 13,000 miles pay <%= m(emp) %>, which is <%= m(Reimburse.round2(exT - emp)) %> less than the IRS figure. The calculator shows that comparison when you choose your employer's rate.</p>
 
-  <h2 id="rates">IRS standard mileage rates, 2024 to 2026</h2>
+  <h2 id="rates">IRS standard mileage rates, 2024 to <%= R.IRS_YEARS[R.IRS_YEARS.length - 1] %></h2>
   <div class="table-wrap"><table class="data">
     <thead><tr><th>Period</th><th class="num">Business</th><th class="num">Medical or military moving</th><th class="num">Charity</th></tr></thead>
     <tbody>
@@ -163,7 +163,7 @@
     </tbody>
     <caption>Cents per mile. The moving rate is only for active-duty members of the Armed Forces moving under orders and, from 2026, certain members of the intelligence community. Sources: IRS standard mileage rates table; Notice 2026-10 (news release IR-2025-128, December 29, 2025); Announcement 2026-11 in Internal Revenue Bulletin 2026-29 (July 13, 2026). Checked <%= checked %>.</caption>
   </table></div>
-  <p>Older years are on the <a href="/irs-mileage-rate-history">IRS mileage rate history</a> page, and the July change is explained in <a href="/mileage-log-2026-irs-rate">2026 IRS mileage rate: 72.5¢, then 76¢</a>. Medical trips use the medical rate; how they count on a tax return, including the 7.5% floor, is on the <a href="/medical-mileage-deduction">medical mileage deduction</a> page.</p>
+  <p><% if (!R.RATES_2027) { %>The 2027 rates had not been published on <%= R.STATUS_CHECKED_TEXT %>; the <a href="/irs-mileage-rate-2027">2027 IRS mileage rate</a> page shows when they normally come out, and until then a 2027 trip needs an employer rate. <% } else { %>The <a href="/irs-mileage-rate-2027">2027 IRS mileage rate</a> page has the announcement. <% } %>Older years are on the <a href="/irs-mileage-rate-history">IRS mileage rate history</a> page, and the July change is explained in <a href="/mileage-log-2026-irs-rate">2026 IRS mileage rate: 72.5¢, then 76¢</a>. Medical trips use the medical rate; how they count on a tax return, including the 7.5% floor, is on the <a href="/medical-mileage-deduction">medical mileage deduction</a> page.</p>
 
   <h2 id="employer">Employer rate or IRS rate</h2>
   <p>An employer can pay its own rate per mile; IRS Publication 463 describes allowances below, at and above the IRS rate. The IRS rate matters for tax, because Publication 463 uses the standard mileage rate as the federal rate for car allowances. Under an accountable plan (business miles, accounted for, any excess returned) the reimbursement stays out of box 1 of your Form W-2. If the allowance is higher than the federal rate, the part above it is reported as wages.</p>

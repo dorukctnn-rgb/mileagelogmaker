@@ -42,7 +42,17 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));
+// The downloadable templates are copies of a page's content: a canonical header points search engines to the page that explains them
+// (the CRA PDF was competing with its own page in Search Console, Dec 2026).
+const TEMPLATE_PAGE = [['cra-', 'cra-mileage-log-template'], ['real-estate-', 'mileage-log-real-estate-agents'], ['rideshare-', 'mileage-log-uber-drivers'], ['mileage-log-', 'free-mileage-log-template']];
+app.use(express.static(path.join(__dirname, 'public'), {
+  maxAge: '1h',
+  setHeaders: (res, file) => {
+    if (path.basename(path.dirname(file)) !== 'templates') return;
+    const page = TEMPLATE_PAGE.find(([start]) => path.basename(file).startsWith(start));
+    if (page) res.setHeader('Link', `<${SITE}/${page[1]}>; rel="canonical"`);
+  }
+}));
 app.use(express.json({ limit: '2mb' }));
 
 // The Paddle checkout switch (off: every page renders as before; see lib/paddle.js).
@@ -153,7 +163,7 @@ function relatedFor(slug, page) {
 app.get('/', (req, res) => {
   res.render('index', {
     title: 'Free IRS Mileage Log Generator 2026: PDF, No Signup',
-    description: 'Free mileage log generator for IRS taxes. Log business, medical and charity trips and download a PDF with the 2026 rates (72.5¢, then 76¢ from July 1) applied by date.',
+    description: 'Free mileage log generator for IRS taxes: enter business, medical and charity trips, get a PDF with the 2026 rate for each date (72.5¢, 76¢ from July 1).',
     canonical: SITE + '/'
   });
 });
@@ -189,8 +199,10 @@ app.get('/mileage-reimbursement-form', (req, res) => {
   const rateNote = `IRS business rates for 2026: ${Reimburse.cents(half[0].business)} for January 1 to June 30 (Notice 2026-10) and ${Reimburse.cents(half[1].business)} from July 1 (Announcement 2026-11).`;
   const footer = 'Prepared with the free form at www.mileagelogmaker.com/mileage-reimbursement-form';
   res.render('mileage-reimbursement-form', {
-    title: 'Mileage Reimbursement Form 2026: Free Printable PDF',
-    description: 'Free mileage reimbursement form: enter trips, each priced at the IRS rate for its date (72.5¢ to June 30, 76¢ from July 1, 2026), then print or save a PDF.',
+    title: 'Mileage Reimbursement Form 2026 & 2027: Free Printable PDF',
+    description: R.RATES_2027
+      ? `Free mileage reimbursement form: each trip priced at the IRS rate for its date (2026: 72.5¢, then 76¢ from July 1; 2027: ${R.cents(R.RATES_2027.business)}). Print it or save a PDF.`
+      : 'Free mileage reimbursement form: each trip priced at the IRS rate for its date (72.5¢, then 76¢ from July 1, 2026) or your employer rate. Print it or save a PDF.',
     canonical: SITE + '/mileage-reimbursement-form',
     Reimburse,
     exampleTrips: REIMBURSE_EXAMPLE,
@@ -269,7 +281,7 @@ app.get('/:slug', (req, res, next) => {
 
 // ===== Sitemap / robots =====
 app.get('/sitemap.xml', (req, res) => {
-  const entries = [['/', SITE_UPDATED], ['/mileage-reimbursement-calculator', NEW_PAGES_CHECKED], ['/mileage-reimbursement-form', NEW_PAGES_CHECKED], ['/medical-mileage-deduction', R.REVIEWED], ['/blog', R.REVIEWED], ['/privacy', LEGAL_UPDATED], ['/terms', LEGAL_UPDATED], ['/refund', LEGAL_UPDATED]]
+  const entries = [['/', SITE_UPDATED], ['/mileage-reimbursement-calculator', R.UPDATED_2027], ['/mileage-reimbursement-form', R.UPDATED_2027], ['/medical-mileage-deduction', R.REVIEWED], ['/blog', R.REVIEWED], ['/privacy', LEGAL_UPDATED], ['/terms', LEGAL_UPDATED], ['/refund', LEGAL_UPDATED]]
     .concat(Object.keys(NICHE_PAGES).map(s => ['/' + s, NICHE_PAGES[s].updated || SITE_UPDATED]))
     .concat(Object.keys(BLOG_POSTS).map(s => ['/' + s, BLOG_POSTS[s].updated || SITE_UPDATED]));
   const urls = entries.map(([p, d]) => `  <url><loc>${SITE}${p}</loc><lastmod>${d}</lastmod></url>`).join('\n');

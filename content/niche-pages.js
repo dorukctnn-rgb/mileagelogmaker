@@ -4,14 +4,15 @@ const RATES = require('../lib/rates.js');
 
 const NICHE_PAGES = {
   'mileage-log-2026-irs-rate': {
-    updated: RATES.REVIEWED,
-    updatedText: RATES.REVIEWED_TEXT,
+    updated: RATES.STATUS_CHECKED,
+    updatedText: RATES.STATUS_CHECKED_TEXT,
     updatedNote: 'The rates were compared with the IRS rate table that day',
-    checkedNote: 'The IRS rate table (page updated July 28, 2026) was compared with every rate on this page on ' + RATES.REVIEWED_TEXT + '.',
+    checkedNote: 'The IRS rate table (page updated July 28, 2026) was compared with every rate on this page on ' + RATES.STATUS_CHECKED_TEXT + '.',
     title: '2026 IRS Mileage Rate: 76¢ From July 1, 72.5¢ Before',
     h1: '2026 IRS Mileage Rate: 72.5¢, Then 76¢ From July 1',
     description: 'The IRS mileage rate is 76¢ per business mile from July 1, 2026 and 72.5¢ for January to June. Medical 23.5¢ (20.5¢ before), charity 14¢. Free log applies both.',
     keyword: '2026 irs mileage rate',
+    related: ['irs-mileage-rate-2027', 'irs-mileage-rate-history'],
     sources: ['irsRates', 'irsNews2026', 'irsNotice', 'irsMidyear'],
     intro: 'The IRS changed the 2026 standard mileage rate in the middle of the year. Miles driven from January 1 to June 30, 2026 use Notice 2026-10: 72.5 cents per business mile and 20.5 cents per medical or moving mile. For miles driven on or after July 1, 2026, Announcement 2026-11 (Internal Revenue Bulletin 2026-29) raised the business rate to 76 cents and the medical and moving rate to 23.5 cents. The charity rate stays at 14 cents. This generator applies the correct rate to each trip based on its date.',
     tips: [
@@ -42,7 +43,8 @@ const NICHE_PAGES = {
       { q: 'What is the IRS mileage rate for 2026?', a: 'For business driving, 72.5 cents per mile from January 1 to June 30, 2026, and 76 cents per mile from July 1, 2026. Medical and moving: 20.5 cents, then 23.5 cents from July 1. Charitable: 14 cents all year.' },
       { q: 'Does the 76 cent rate apply to the whole of 2026?', a: 'No. It applies only to miles driven on or after July 1, 2026. Miles driven earlier in 2026 use 72.5 cents.' },
       { q: 'Where did the IRS announce the July 2026 change?', a: 'In Announcement 2026-11, published in Internal Revenue Bulletin 2026-29 on July 13, 2026. The original 2026 rates came from Notice 2026-10 (news release IR-2025-128, December 29, 2025).' },
-      { q: 'Did the charity mileage rate change?', a: 'No. The charitable rate is set by law at 14 cents per mile and did not change.' }
+      { q: 'Did the charity mileage rate change?', a: 'No. The charitable rate is set by law at 14 cents per mile and did not change.' },
+      { q: 'What is the mileage rate for 2027?', a: (RATES.RATES_2027 ? RATES.cents(RATES.RATES_2027.business) + ' per business mile from January 1, 2027.' : 'Not announced on ' + RATES.STATUS_CHECKED_TEXT + '. The 2026 rates apply to trips up to December 31, 2026, even when they are paid in January.') + ' The <a href="/irs-mileage-rate-2027">2027 IRS mileage rate</a> page has the details.' }
     ]
   },
   'forgot-to-track-mileage': {
@@ -135,8 +137,8 @@ const NICHE_PAGES = {
       { label: 'IR-2023-239, December 14, 2023 (2024 rates)', url: 'https://www.irs.gov/newsroom/irs-issues-standard-mileage-rates-for-2024-mileage-rate-increases-to-67-cents-a-mile-up-1-point-5-cents-from-2023' },
       { label: 'IR-2022-234, December 29, 2022 (2023 rates)', url: 'https://www.irs.gov/newsroom/irs-issues-standard-mileage-rates-for-2023-business-use-increases-3-cents-per-mile' }
     ],
-    checkedNote: 'The rate table was compared line by line with the IRS table (page updated July 28, 2026) on ' + RATES.REVIEWED_TEXT + '. The 2027 rates had not been announced.',
-    related: ['mileage-log-2026-irs-rate', 'irs-mileage-log-requirements', 'forgot-to-track-mileage', 'free-mileage-log-template', 'mileage-log-self-employed'],
+    checkedNote: 'The rate table was compared line by line with the IRS table (page updated July 28, 2026) on ' + RATES.REVIEWED_TEXT + (RATES.RATES_2027 ? '; the 2027 rates come from ' + RATES.RATES_2027.ir + '.' : '. The 2027 rates had not been announced on ' + RATES.STATUS_CHECKED_TEXT + '.'),
+    related: ['irs-mileage-rate-2027', 'mileage-log-2026-irs-rate', 'irs-mileage-log-requirements', 'forgot-to-track-mileage', 'free-mileage-log-template', 'mileage-log-self-employed'],
     sectionsBefore: [
       {
         h: 'Standard mileage rates by year (cents per mile)',
@@ -144,7 +146,7 @@ const NICHE_PAGES = {
         html: '<div class="table-wrap"><table class="data"><thead><tr><th>Period</th><th class="num">Business</th><th class="num">Medical or moving</th><th class="num">Charity</th></tr></thead><tbody>' +
           RATES.IRS_HISTORY.map(r => '<tr><td>' + r[0] + '</td><td class="num">' + r[1] + '</td><td class="num">' + r[2] + '</td><td class="num">' + r[3] + '</td></tr>').join('') +
           '</tbody><caption>Source: IRS, standard mileage rates for all years, read on ' + RATES.REVIEWED_TEXT + '.</caption></table></div><p>Moving rates apply only to active-duty members of the Armed Forces moving under orders and, from 2026, certain members of the intelligence community. The charity rate is fixed by law at 14 cents.</p>' +
-          '<p>To price trips from 2024 to 2026 at the rate for each trip date, use the <a href="/mileage-reimbursement-calculator">mileage reimbursement calculator</a>. The current year is explained on the <a href="/mileage-log-2026-irs-rate">2026 IRS mileage rate</a> page, and medical trips on the <a href="/medical-mileage-deduction">medical mileage rate</a> page.</p>'
+          '<p>To price trips from 2024 to 2026 at the rate for each trip date, use the <a href="/mileage-reimbursement-calculator">mileage reimbursement calculator</a>. The current year is explained on the <a href="/mileage-log-2026-irs-rate">2026 IRS mileage rate</a> page, next year on the <a href="/irs-mileage-rate-2027">2027 mileage rate</a> page, and medical trips on the <a href="/medical-mileage-deduction">medical mileage rate</a> page.</p>'
       }
     ],
     tips: [
@@ -161,7 +163,7 @@ const NICHE_PAGES = {
       { q: 'What was the IRS mileage rate in 2023?', a: 'For business driving, 65.5 cents a mile; medical and moving 22 cents; charity 14 cents (IR-2022-234).' },
       { q: 'What was the IRS mileage rate in 2022?', a: 'It changed in July: 58.5 cents a business mile from January 1 to June 30 and 62.5 cents from July 1 to December 31. Medical and moving were 18 cents, then 22 cents.' },
       { q: 'Which IRS mileage rate applies to the first half of 2026?', a: '72.5 cents a business mile for driving from January 1 to June 30, 2026 (Notice 2026-10), 20.5 cents for medical and moving, and 14 cents for charity. From July 1, 2026 the business rate is 76 cents and the medical and moving rate 23.5 cents.' },
-      { q: 'When does the IRS announce the next year\'s mileage rate?', a: 'In each of the last five years between December 14 and December 29. The 2027 rates had not been announced on ' + RATES.REVIEWED_TEXT + '.' },
+      { q: 'When does the IRS announce the next year\'s mileage rate?', a: 'In each of the last five years between December 14 and December 29. ' + (RATES.RATES_2027 ? 'The 2027 rates were announced on ' + RATES.longDate(RATES.RATES_2027.announced) + '.' : 'The 2027 rates had not been announced on ' + RATES.STATUS_CHECKED_TEXT + '.') + ' See the <a href="/irs-mileage-rate-2027">2027 IRS mileage rate</a> page.' },
       { q: 'Does the charity mileage rate ever change?', a: 'Not by IRS announcement: it is set by law at 14 cents a mile and is the same in every year in the table.' }
     ]
   },
@@ -367,6 +369,6 @@ const NICHE_PAGES = {
   }
 };
 
-Object.assign(NICHE_PAGES, require('./pages-core.js'));
+Object.assign(NICHE_PAGES, require('./pages-core.js'), require('./pages-2027.js'));
 
 module.exports = NICHE_PAGES;

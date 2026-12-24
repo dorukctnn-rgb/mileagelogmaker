@@ -1,9 +1,13 @@
 // Rewritten landing pages for the main search clusters (Search Console, Oct 2026).
 // Facts checked on 2026-10-07 against irs.gov, canada.ca and gov.uk (see lib/rates.js SOURCES).
 
+const { REVIEWED, REVIEWED_TEXT, RATES_2027, STATUS_CHECKED, STATUS_CHECKED_TEXT, UPDATED_2027, UPDATED_2027_TEXT } = require('../lib/rates.js');
+
 const T = {
   usXlsx: { href: '/templates/mileage-log-template-2026.xlsx', fmt: 'XLSX', title: 'Mileage log template 2026', sub: 'Excel or Google Sheets. Miles from odometer, IRS rate by date.' },
   usPdf: { href: '/templates/mileage-log-template-2026.pdf', fmt: 'PDF', title: 'Printable mileage log', sub: 'Letter size, 21 trips per page, two pages.' },
+  us27Xlsx: { href: '/templates/mileage-log-template-2027.xlsx', fmt: 'XLSX', title: 'Mileage log template 2027', sub: RATES_2027 ? 'Excel or Google Sheets, with the 2027 IRS rates.' : 'Excel or Google Sheets. Type the 2027 rate once and every trip is priced.' },
+  us27Pdf: { href: '/templates/mileage-log-template-2027.pdf', fmt: 'PDF', title: 'Printable mileage log 2027', sub: 'Letter size, 21 trips per page, two pages.' },
   reXlsx: { href: '/templates/real-estate-mileage-log-template.xlsx', fmt: 'XLSX', title: 'Real estate mileage log', sub: 'Property address, MLS # and client columns.' },
   rePdf: { href: '/templates/real-estate-mileage-log-template.pdf', fmt: 'PDF', title: 'Printable real estate log', sub: 'For showings, listings, open houses, closings.' },
   rsXlsx: { href: '/templates/rideshare-delivery-mileage-log-template.xlsx', fmt: 'XLSX', title: 'Rideshare and delivery log', sub: 'One row per shift: odometer out and in, app miles.' },
@@ -13,7 +17,6 @@ const T = {
 };
 
 const UPDATED = '2026-10-07';
-const { REVIEWED, REVIEWED_TEXT } = require('../lib/rates.js');
 
 // The Lyft and Instacart pages (17 Nov 2026). Every IRS rule on them was read on irs.gov that day:
 // Publication 463 (chapters 4 and 5), Topic no. 510, the Schedule C instructions and the IRS gig work page.
@@ -804,9 +807,9 @@ module.exports = {
   },
 
   'cra-mileage-log-template': {
-    updated: UPDATED,
+    updated: STATUS_CHECKED,
     layout: 'article',
-    title: 'CRA Mileage Log Book Template 2026 (Free PDF & Excel)',
+    title: 'CRA Mileage Log Book Template 2026 & 2027 (PDF, Excel)',
     h1: 'CRA Mileage Log Book Template',
     blurb: 'Free kilometre logbook: Excel, PDF or online',
     description: 'Free CRA mileage log book template (vehicle logbook) in Excel and printable PDF, with every field the CRA lists: date, destination, purpose, km, odometer.',
@@ -874,6 +877,8 @@ module.exports = {
     ],
     faq: [
       { q: 'Is there an official CRA mileage log template?', a: 'No. The CRA does not publish a mandatory logbook form. It requires the date, destination, purpose and kilometres of each business trip, and odometer readings at the start and end of the fiscal period. Any template that records these is acceptable.' },
+      { q: 'Can I use this logbook for 2027?', a: 'Yes. The logbook columns are the same every year: change the fiscal period at the top and write down your odometer on January 1, 2027. Only the employer allowance check uses yearly rates. The 2027 rates had not been announced on ' + STATUS_CHECKED_TEXT + '; the 2026 ones came out on January 14, 2026.' },
+      { q: 'Is a km log book the same as a CRA vehicle logbook?', a: 'Yes. Km log book, mileage log book and vehicle logbook are names for the same record: the date, destination, purpose and kilometres of each business trip, with the odometer at the start and end of the year. The CRA does not require a particular book or form.' },
       { q: 'Can I keep my CRA logbook in Excel?', a: 'Yes. A spreadsheet is fine as long as it records the required details and you keep it with your receipts. The free Excel template on this page calculates kilometres and your business-use percentage.' },
       { q: 'What is the simplified logbook rule?', a: 'After a full 12-month base year, you can log a representative three-month period in later years. Annual business use = (sample period % / base year same-period %) x base year annual %. It must stay within 10% of the base year.' },
       { q: 'What is the CRA mileage rate for 2026?', a: 'The reasonable per-kilometre allowance rates for 2026 are 73 cents for the first 5,000 km and 67 cents for each additional km (77 and 71 cents in the territories). They apply to employer allowances, not to self-employed deductions.' },
@@ -882,7 +887,7 @@ module.exports = {
   },
 
   'mileage-log-canada': {
-    updated: UPDATED,
+    updated: STATUS_CHECKED,
     title: 'CRA Mileage Log 2026: Rules, Rates and How to Claim',
     h1: 'CRA Mileage Log: What to Record and How to Claim',
     blurb: '2026 rates, T2125 vs T777, allowances',
@@ -904,7 +909,8 @@ module.exports = {
           '<tr><td>2025</td><td>Provinces</td><td class="num">$0.72</td><td class="num">$0.66</td></tr>' +
           '<tr><td>2025</td><td>Yukon, NWT, Nunavut</td><td class="num">$0.76</td><td class="num">$0.70</td></tr>' +
           '</tbody></table></div>' +
-          '<p>These are the reasonable per-kilometre rates the CRA uses for tax-free allowances that employers pay employees. They are not a deduction rate for self-employed people.</p>'
+          '<p>These are the reasonable per-kilometre rates the CRA uses for tax-free allowances that employers pay employees. They are not a deduction rate for self-employed people.</p>' +
+          '<p>The 2027 rates had not been announced on ' + STATUS_CHECKED_TEXT + '. The Department of Finance published the 2026 rates on January 14, 2026.</p>'
       },
       {
         h: 'Self-employed: business-use percentage of actual costs',
@@ -982,14 +988,14 @@ module.exports = {
   },
 
   'free-mileage-log-template': {
-    updated: REVIEWED,
-    updatedText: REVIEWED_TEXT,
-    updatedNote: 'IRS rates and the Publication 463 record-keeping rules were re-read on irs.gov that day',
+    updated: UPDATED_2027,
+    updatedText: UPDATED_2027_TEXT,
+    updatedNote: 'The 2027 templates were added that day',
     checkedNote: 'The IRS rate table and Publication 463 chapter 5 were re-read on irs.gov on ' + REVIEWED_TEXT + '. The Canadian logbook facts date from October 7, 2026.',
-    title: 'Free Mileage Log Template 2026 (Excel & Printable PDF)',
+    title: 'Free Mileage Log Template 2026 & 2027 (Excel, Printable PDF)',
     h1: 'Free Mileage Log Template',
     blurb: 'Excel and printable PDF templates',
-    description: 'Free mileage log templates: Excel with the 2026 IRS rates, printable PDFs for business, real estate, rideshare and delivery, and CRA logbooks.',
+    description: 'Free printable mileage log PDFs and Excel templates for 2026 and 2027: business, real estate, rideshare and delivery, plus CRA logbooks. No signup.',
     keyword: 'free mileage log template',
     layout: 'article',
     leadHtml: 'Download a blank mileage log in Excel or as a printable PDF. Every template has the columns the IRS asks for (date, destination, business purpose, miles) plus odometer readings. Rather type than print? The free generator builds the same log as a PDF.',
@@ -998,11 +1004,12 @@ module.exports = {
     sources: ['pub463', 'irsRates', 'irsMidyear', 'craRecords'],
     related: ['irs-mileage-log-requirements', 'mileage-log-self-employed', 'mileage-log-real-estate-agents', 'mileage-log-uber-drivers', 'cra-mileage-log-template', 'mileage-log-doordash-drivers'],
     templatesHeading: 'All free templates',
-    templates: [T.usXlsx, T.usPdf, T.reXlsx, T.rePdf, T.rsXlsx, T.rsPdf, T.craXlsx, T.craPdf],
+    templates: [T.usXlsx, T.usPdf, T.us27Xlsx, T.us27Pdf, T.reXlsx, T.rePdf, T.rsXlsx, T.rsPdf, T.craXlsx, T.craPdf],
     sectionsBefore: [
       {
         h: 'Which template should I use?',
         html: '<ul><li><strong>General / self-employed:</strong> one row per trip with odometer columns. The Excel version applies 72.5¢ or 76¢ by date for 2026.</li>' +
+          '<li><strong>Starting a log for 2027:</strong> the 2027 versions have the same columns. ' + (RATES_2027 ? 'The Excel file has the 2027 IRS rates built in' : 'The IRS had not published the 2027 rate on ' + STATUS_CHECKED_TEXT + ', so the Excel file has one yellow cell for it: type the rate in once and every trip is priced') + ' (<a href="/irs-mileage-rate-2027">2027 IRS mileage rate</a>).</li>' +
           '<li><strong>Real estate agents:</strong> adds property address and client or MLS number.</li>' +
           '<li><strong>Rideshare and delivery:</strong> one row per shift with odometer out and in, plus the app\'s mileage figure.</li>' +
           '<li><strong>Canada:</strong> a CRA kilometre logbook with business-use %, an expense sheet and the simplified logbook formula (<a href="/cra-mileage-log-template">CRA mileage log template</a>, <a href="/mileage-log-canada">how the CRA rules work</a>).</li></ul>' +
@@ -1051,6 +1058,7 @@ module.exports = {
     faq: [
       { q: 'What should a mileage log include?', a: 'For each business trip: the date, the destination, the business purpose and the miles driven. Add your odometer readings at the start and end of the year to show total miles. Publication 463 (Table 5-1) lists these elements for car expenses.' },
       { q: 'Is a printed mileage log acceptable to the IRS?', a: 'Yes. The IRS does not require any particular format. A handwritten log is fine if it records the date, destination, business purpose and miles for each trip, kept at or near the time.' },
+      { q: 'Is there a printable mileage log for 2027?', a: 'Yes. Download the 2027 PDF, or the Excel file for 2027. Start it on January 1 with the odometer reading, and close the 2026 log with the same reading.' },
       { q: 'Does the Excel template work in Google Sheets?', a: 'Yes. Upload the .xlsx file to Google Drive and open it with Google Sheets; the formulas carry over.' },
       { q: 'Is there a printable mileage reimbursement sheet?', a: 'Yes. The <a href="/mileage-reimbursement-form">mileage reimbursement form</a> prices each trip at the IRS rate for its date, or at your employer\'s rate, and prints or saves as a PDF with totals and signature lines. The templates on this page are for keeping the log itself.' },
       { q: 'Do the templates cost anything?', a: 'No. The templates and the online generator are free. Pro ($9 one-time) only adds a watermark-free PDF, Excel/CSV export of your logged trips and your logo.' }

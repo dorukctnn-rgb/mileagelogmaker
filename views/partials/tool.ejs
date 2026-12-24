@@ -38,9 +38,8 @@
     <% if (region === 'us') { %>
     <div class="field"><label for="taxYear">Tax year</label>
       <select id="taxYear">
-        <option value="2026">2026 (72.5¢ Jan to Jun, 76¢ from Jul 1)</option>
-        <option value="2025">2025 (70¢ per mile)</option>
-        <option value="2024">2024 (67¢ per mile)</option>
+        <% R.IRS_YEARS.slice().reverse().forEach(function (y) { var ps = R.IRS[y]; %><option value="<%= y %>"<%= y === '2026' ? ' selected' : '' %>><%= y %> (<%= ps.length > 1 ? R.cents(ps[0].business) + ' Jan to Jun, ' + R.cents(ps[1].business) + ' from Jul 1' : R.cents(ps[0].business) + ' per mile' %>)</option>
+        <% }); %>
       </select>
     </div>
     <% } else if (region === 'ca') { %>
